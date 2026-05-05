@@ -1,0 +1,215 @@
+@let state = state$ | async;
+@let suggestions = suggestions$ | async;
+
+<div class="page-root">
+
+  <!-- ── HEADER ─────────────────────────────────────────────────── -->
+  <header class="header">
+    <!-- Logo -->
+    <div class="logo">
+      @if (state && state.data) {
+        <svg width="26" height="26" viewBox="0 0 48 48" fill="none">
+          <defs>
+            <linearGradient id="logo-grad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+              <stop offset="0" [attr.stop-color]="accentColor(state.data.condition)"/>
+              <stop offset="1" [attr.stop-color]="accentColor(state.data.condition)" stop-opacity="0.4"/>
+            </linearGradient>
+          </defs>
+          <circle cx="24" cy="24" r="7" stroke="url(#logo-grad)" stroke-width="2"/>
+          <line x1="24" y1="7"  x2="24" y2="12" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="24" y1="36" x2="24" y2="41" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="7"  y1="24" x2="12" y2="24" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="36" y1="24" x2="41" y2="24" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="11.5" y1="11.5" x2="15"   y2="15"   stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="33"   y1="33"   x2="36.5" y2="36.5" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="36.5" y1="11.5" x2="33"   y2="15"   stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="15"   y1="33"   x2="11.5" y2="36.5" stroke="url(#logo-grad)" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      } @else {
+        <svg width="26" height="26" viewBox="0 0 48 48" fill="none" stroke="#E84A6F" stroke-width="2" stroke-linecap="round">
+          <circle cx="24" cy="24" r="7"/>
+          <line x1="24" y1="7"  x2="24" y2="12"/>
+          <line x1="24" y1="36" x2="24" y2="41"/>
+          <line x1="7"  y1="24" x2="12" y2="24"/>
+          <line x1="36" y1="24" x2="41" y2="24"/>
+        </svg>
+      }
+      <span class="logo-name">Tempo</span>
+    </div>
+
+    <!-- Search bar -->
+    <div class="search-wrapper">
+      <div class="search-bar">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"/><line x1="16" y1="16" x2="21" y2="21"/>
+        </svg>
+        <input
+          type="text"
+          placeholder="Buscar ciudad…"
+          [value]="searchQuery"
+          (input)="onSearchInput($event)"
+          (keydown)="onSearchKeydown($event)"
+          (blur)="showSuggestions = false"
+          class="search-input"
+          autocomplete="off"
+        />
+        @if (searchQuery) {
+          <span class="search-hint">↵</span>
+        }
+      </div>
+
+      <!-- Autocomplete dropdown -->
+      @if (showSuggestions && suggestions && suggestions.length > 0) {
+        <div class="autocomplete">
+          @for (s of suggestions; track s.name + s.country) {
+            <button class="autocomplete-item" (mousedown)="selectSuggestion(s)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/><line x1="16" y1="16" x2="21" y2="21"/>
+              </svg>
+              <span class="ac-name">{{ s.name }}</span>
+              <span class="ac-region">{{ s.state ? s.state + ', ' : '' }}{{ s.country }}</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <!-- Unit toggle -->
+    <button class="unit-toggle" (click)="toggleUnit()">
+      <span [class.unit-active]="unit === 'C'">°C</span>
+      <span class="unit-sep">/</span>
+      <span [class.unit-active]="unit === 'F'">°F</span>
+    </button>
+  </header>
+
+  <!-- ── RECENTS ────────────────────────────────────────────────── -->
+  @if (recentSearches.length > 0) {
+    <div class="recents">
+      <span class="recents-label">Recientes</span>
+      @for (city of recentSearches; track city) {
+        <button
+          class="chip"
+          [class.chip-active]="city === activeCity"
+          (click)="triggerSearch(city)"
+        >
+          {{ city }}
+        </button>
+      }
+    </div>
+  }
+
+  <!-- ── MAIN ───────────────────────────────────────────────────── -->
+  <main class="main">
+    @if (state) {
+      @switch (state.status) {
+
+        @case ('idle') {
+          <div class="state-center fade-in">
+            <div class="empty-icon">
+              <svg width="96" height="96" viewBox="0 0 48 48" fill="none" stroke="#E84A6F"
+                   stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="24" cy="24" r="7"/>
+                <line x1="24" y1="7"  x2="24" y2="12"/>
+                <line x1="24" y1="36" x2="24" y2="41"/>
+                <line x1="7"  y1="24" x2="12" y2="24"/>
+                <line x1="36" y1="24" x2="41" y2="24"/>
+                <line x1="11.5" y1="11.5" x2="15" y2="15"/>
+                <line x1="33"   y1="33"   x2="36.5" y2="36.5"/>
+                <line x1="36.5" y1="11.5" x2="33" y2="15"/>
+                <line x1="15"   y1="33"   x2="11.5" y2="36.5"/>
+              </svg>
+            </div>
+            <h1 class="empty-title">Busca cualquier ciudad del mundo</h1>
+            <p class="empty-sub">Temperatura, sensación térmica, humedad y pronóstico extendido de 5 días.</p>
+          </div>
+        }
+
+        @case ('loading') {
+          <div class="state-center fade-in">
+            <app-spinner [size]="48" [color]="'#E84A6F'"/>
+            <p class="loading-text">Cargando pronóstico…</p>
+          </div>
+        }
+
+        @case ('error') {
+          <div class="state-center fade-in">
+            <div class="error-icon">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                   stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7"/>
+                <line x1="16" y1="16" x2="21" y2="21"/>
+                <line x1="8" y1="11" x2="14" y2="11"/>
+              </svg>
+            </div>
+            <h2 class="error-title">Ciudad no encontrada</h2>
+            <p class="error-msg">{{ state.error }}</p>
+            <button class="retry-btn" (click)="triggerSearch(activeCity)">Intentar de nuevo</button>
+          </div>
+        }
+
+        @case ('success') {
+          @if (state.data; as data) {
+            <div class="success-layout fade-in">
+
+              <!-- Giant temperature block -->
+              <div class="temp-block">
+                <div class="city-label">
+                  <span>{{ data.city.toUpperCase() }}</span>
+                  <span class="dot">·</span>
+                  <span>{{ data.country }}</span>
+                </div>
+                <div class="temp-row">
+                  <div [style.color]="accentColor(data.condition)">
+                    <app-weather-icon [condition]="data.condition" [size]="120" [strokeWidth]="1.2"/>
+                  </div>
+                  <div class="temp-number-wrap">
+                    <span class="temp-number" [style]="gradientTextStyle(data.condition)">
+                      {{ data.tempK | kelvinTemp:unit }}
+                    </span>
+                    <span class="temp-degree" [style]="gradientTextStyle(data.condition)">°</span>
+                  </div>
+                </div>
+                <div class="description">{{ data.description }}</div>
+                <div class="feels-humidity">
+                  Sensación térmica {{ data.feelsK | kelvinTemp:unit }}°{{ unit }}
+                  &nbsp;·&nbsp;
+                  Humedad {{ data.humidity }}%
+                </div>
+              </div>
+
+              <!-- Metrics row -->
+              <div class="metrics-grid">
+                <app-metric-tile kind="sunrise" label="Amanecer"         [value]="data.sunrise"/>
+                <app-metric-tile kind="uv"      label="Índice UV"        [value]="data.uv"  [sub]="uvLabel(data.uv)"/>
+                <app-metric-tile kind="aqi"     label="Calidad del aire" [value]="data.aqi" [sub]="aqiLabel(data.aqi)"/>
+              </div>
+
+              <!-- 5-day forecast -->
+              <div class="forecast-section">
+                <div class="forecast-label">Pronóstico de 5 días</div>
+                <div class="forecast-grid">
+                  @for (day of data.forecast; track day.label) {
+                    <app-forecast-card
+                      [label]="day.label"
+                      [date]="day.date"
+                      [condition]="day.condition"
+                      [hiK]="day.hiK"
+                      [loK]="day.loK"
+                      [pop]="day.pop"
+                      [unit]="unit"
+                    />
+                  }
+                </div>
+              </div>
+
+            </div>
+          }
+        }
+
+      }
+    }
+  </main>
+
+</div>
