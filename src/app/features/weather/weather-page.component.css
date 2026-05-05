@@ -287,7 +287,9 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 28px 40px 16px;
+  padding: 28px 0 16px;
+  width: 100%;
+  overflow: visible;
 }
 
 .city-label {
@@ -308,16 +310,20 @@
   align-items: center;
   gap: 24px;
   margin-top: 8px;
+  overflow: visible;
+  flex-shrink: 0;
 }
 
 .temp-number-wrap {
   display: flex;
   align-items: flex-start;
+  overflow: visible;
+  flex-shrink: 0;
 }
 
 /* gradient text — background-image + clip set via [style] binding */
 .temp-number {
-  font-size: clamp(80px, 13vw, 200px);
+  font-size: 200px;
   line-height: 0.9;
   font-weight: 300;
   font-family: 'Inter Tight', Inter, sans-serif;
@@ -325,11 +331,11 @@
 }
 
 .temp-degree {
-  font-size: clamp(28px, 4vw, 56px);
+  font-size: 56px;
   font-weight: 300;
   font-family: 'Inter Tight', Inter, sans-serif;
   letter-spacing: -0.04em;
-  margin-top: clamp(8px, 1.5vw, 20px);
+  margin-top: 20px;
 }
 
 .description {
