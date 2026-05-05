@@ -49,16 +49,16 @@ export class WeatherService {
         wind: Math.round(r.wind.speed),
         lat: r.coord.lat,
         lon: r.coord.lon,
-      })),
-      catchError(this.handleError)
+      }))
+      // no catchError here — let errors propagate to search()'s single handler
     );
   }
 
   private fetchForecast(city: string): Observable<ForecastDay[]> {
     const url = `${this.owm}/forecast?q=${encodeURIComponent(city)}&appid=${this.key}`;
     return this.http.get<OWMForecastResponse>(url).pipe(
-      map(r => this.groupForecast(r.list)),
-      catchError(this.handleError)
+      map(r => this.groupForecast(r.list))
+      // no catchError here — let errors propagate to search()'s single handler
     );
   }
 

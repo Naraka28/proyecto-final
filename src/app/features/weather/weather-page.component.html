@@ -182,6 +182,7 @@
               <!-- Metrics row -->
               <div class="metrics-grid">
                 <app-metric-tile kind="sunrise" label="Amanecer"         [value]="data.sunrise"/>
+                <app-metric-tile kind="sunset"  label="Atardecer"        [value]="data.sunset"/>
                 <app-metric-tile kind="uv"      label="Índice UV"        [value]="data.uv"  [sub]="uvLabel(data.uv)"/>
                 <app-metric-tile kind="aqi"     label="Calidad del aire" [value]="data.aqi" [sub]="aqiLabel(data.aqi)"/>
               </div>

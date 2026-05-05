@@ -317,7 +317,7 @@
 
 /* gradient text — background-image + clip set via [style] binding */
 .temp-number {
-  font-size: 200px;
+  font-size: clamp(80px, 13vw, 200px);
   line-height: 0.9;
   font-weight: 300;
   font-family: 'Inter Tight', Inter, sans-serif;
@@ -325,11 +325,11 @@
 }
 
 .temp-degree {
-  font-size: 56px;
+  font-size: clamp(28px, 4vw, 56px);
   font-weight: 300;
   font-family: 'Inter Tight', Inter, sans-serif;
   letter-spacing: -0.04em;
-  margin-top: 20px;
+  margin-top: clamp(8px, 1.5vw, 20px);
 }
 
 .description {
@@ -350,7 +350,7 @@
 /* Metrics */
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 12px;
   padding: 0 40px 12px;
 }
