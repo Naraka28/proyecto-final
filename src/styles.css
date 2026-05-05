@@ -1,3 +1,30 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+:root {
+  --bg: #F5F2ED;
+  --surface: #FFFFFF;
+  --fg: #15171C;
+  --muted: rgba(21, 23, 28, 0.56);
+  --hairline: rgba(21, 23, 28, 0.10);
+  --chip-bg: rgba(21, 23, 28, 0.04);
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: 'Inter', system-ui, sans-serif;
+  height: 100%;
+}
+
+* { box-sizing: border-box; }
+
+@keyframes wxspin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
